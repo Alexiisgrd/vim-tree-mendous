@@ -1,0 +1,246 @@
+*treemendous.txt*  A file explorer on the left of the screen.
+
+Author:  Alexiisgrd
+License: MIT (see the LICENSE file)
+Requires: Vim 8.0 or later
+
+==============================================================================
+CONTENTS                                                *treemendous-contents*
+
+  1. Introduction ............................ |treemendous-intro|
+  2. Commands ................................ |treemendous-commands|
+  3. Keys in the explorer .................... |treemendous-keys|
+  4. Options ................................. |treemendous-options|
+  5. Other plugins ........................... |treemendous-parts|
+  6. Colors .................................. |treemendous-colors|
+  7. Limits .................................. |treemendous-limits|
+
+==============================================================================
+1. INTRODUCTION                                            *treemendous-intro*
+
+|:TreeMendous| opens the explorer on the left of the screen: >
+
+     ~/projects/coffee/
+     + doc/
+     - src/
+     | - lib/
+     | |   grind.lua
+     | | (1 hidden)
+     |   brew.lua
+       README.md
+     (2 hidden)
+<
+    first line      the folder at the top (the root), cut on the left with
+                    "<" when it is too long
+    + doc/          a folded folder, "-" when it is open
+    | |             the guides: one for each level of folders
+    (2 hidden)      the items this folder hides: names that start with a
+                    dot, see |g:treemendous_hide|. Enter on it shows them.
+    (empty)         an open folder with nothing in it
+
+The file of the current window is highlighted, and its folders open as you
+go from file to file (|g:treemendous_follow|). The explorer reads the folders
+again when you go to it, when Vim gets the focus and when a file is written.
+
+There is one explorer for all the tab pages: open it in another tab page and
+it shows the same folders.
+
+"vim folder" and ":edit folder" show the folder in the explorer instead of
+netrw (|g:treemendous_directories|). When the explorer is the last window
+left, Vim closes, or the tab page (|g:treemendous_quit|).
+
+With vim-eye-con, files and folders show their icon: "[lua] brew.lua".
+With vim-tuner, the options are in ":Tuner vim-tree-mendous". None of these
+plugins is needed.
+
+==============================================================================
+2. COMMANDS                                             *treemendous-commands*
+
+                                                                *:TreeMendous*
+:TreeMendous            Open the explorer, or close it when it shows. It
+                        opens on the folder of last time, else on the
+                        current directory.
+
+:TreeMendous {folder}   Open the explorer on {folder}, or show {folder} in it
+                        when it is open. "%:h" is the folder of the current
+                        file.
+
+                                                            *:TreeMendousFind*
+:TreeMendousFind        Show the current file in the explorer, open it if
+                        needed, and go to it. When the file is outside the
+                        root, the root becomes the current directory, or the
+                        folder of the file.
+
+No key is mapped outside the explorer. These are there to be mapped: >
+
+    nmap <Leader>e <Plug>(treemendous)
+    nmap <Leader>f <Plug>(treemendous-find)
+<
+    <Plug>(treemendous)          |:TreeMendous|
+    <Plug>(treemendous-find)     |:TreeMendousFind|
+
+==============================================================================
+3. KEYS IN THE EXPLORER                                     *treemendous-keys*
+
+    <CR>  o       on a file: open it in the window you came from
+                  on a folder: open or fold it
+                  on "(2 hidden)": show the hidden items
+                  on the first line: the root one folder up
+    double click  the same as <CR>, when the mouse is on
+    s  v          open the file in a split, a vertical split
+    t             open the file in a new tab page
+    p             open the file, and stay in the explorer
+    x             fold the open folder of the cursor, or the folder it is in
+    C             the folder of the cursor becomes the root
+    -  u          the root one folder up
+    .             show or hide the hidden items
+    a             add a file in the folder of the cursor; a name that ends
+                  with "/" makes a folder. "lib/new.lua" makes lib/ too.
+    r             rename or move the file or folder of the cursor
+    d             delete the file or folder of the cursor, after a question.
+                  A folder goes with everything in it.
+    R             read the folders again
+    q             close the explorer
+    ?             show or hide the list of keys
+
+A file opens in the window you came from. When that window has changes that
+are not written and 'hidden' is off, the file opens in a split instead.
+When the explorer is the only window, a window is made for the file.
+
+Renaming a file moves its buffers: the windows that show it go on with the
+new name. Renaming or deleting is refused while one of its files has changes
+that are not written. The buffers of a deleted file that no window shows are
+wiped out.
+
+==============================================================================
+4. OPTIONS                                                *treemendous-options*
+
+With vim-tuner, these options are in ":Tuner vim-tree-mendous" and a change
+applies at once. After a ":let" by hand, call |treemendous#refresh()|.
+
+                                                         *g:treemendous_width*
+g:treemendous_width     Width of the explorer, in columns. Default: 30
+
+                                                          *g:treemendous_side*
+g:treemendous_side      'left' or 'right', the next time it opens.
+                        Default: 'left'
+
+                                                        *g:treemendous_hidden*
+g:treemendous_hidden    1: show the hidden items. The key "." changes it.
+                        Default: 0
+
+                                                          *g:treemendous_hide*
+g:treemendous_hide      The names to hide: a list of patterns, with "*" and
+                        "?" as in |wildcards|. Default: ['.*'], the names
+                        that start with a dot. >
+                            let g:treemendous_hide = ['.*', '*.pyc', 'build']
+<
+                                                         *g:treemendous_count*
+g:treemendous_count     1: show how many items each folder hides, on a line
+                        "(2 hidden)" at its end. Default: 1
+
+                                                         *g:treemendous_guide*
+g:treemendous_guide     The guide of a level of folders. '': spaces only.
+                        Default: '|'
+
+                                                        *g:treemendous_closed*
+g:treemendous_closed    A folded folder, without vim-eye-con (with it, its
+                        |g:eyecon_closed|). Default: '+'
+
+                                                          *g:treemendous_open*
+g:treemendous_open      An open folder, without vim-eye-con (with it, its
+                        |g:eyecon_open|). Default: '-'
+
+                                                         *g:treemendous_icons*
+g:treemendous_icons     1: the icons of vim-eye-con, when it is there.
+                        Default: 1
+
+                                                        *g:treemendous_follow*
+g:treemendous_follow    1: when you go to a file, the explorer opens its
+                        folders and puts its cursor on it. Default: 1
+
+                                                          *g:treemendous_quit*
+g:treemendous_quit      1: when the explorer is the last window left after
+                        a window closes, close the tab page, or Vim when it
+                        is the last one. Nothing is lost: Vim refuses to quit
+                        with changes that are not written. Default: 1
+
+                                                   *g:treemendous_directories*
+g:treemendous_directories
+                        1: a folder opened with "vim folder" or ":edit
+                        folder" shows in the explorer, and netrw does not
+                        open it (":Explore" still works). Default: 1
+
+==============================================================================
+5. OTHER PLUGINS                      *treemendous-parts* *g:treemendous_parts*
+
+A plugin can show a short text after the names, such as the Git status of a
+file, by adding it to this dictionary, even before this plugin is loaded: >
+
+    if !exists('g:treemendous_parts')
+      let g:treemendous_parts = {}
+    endif
+    let g:treemendous_parts['git'] = {'text': 'my#status', 'group': 'Special'}
+<
+    text        name of a function called with the full path of an item and
+                1 for a folder, 0 for a file. It returns the text to show
+                after the name, '' for nothing. It is called for each line
+                each time the explorer is drawn: it has to be fast, and must
+                not run a program.
+    group       highlight group of the text, optional. Default:
+                TreeMendousPart.
+
+The parts follow the name in the order of their keys.
+
+                                                       *treemendous#redraw()*
+treemendous#redraw()    Draw the explorer again, when a text changed. Does
+                        nothing when it does not show.
+
+                                                      *treemendous#refresh()*
+treemendous#refresh()   Read the options and the folders again, and draw.
+
+                                                         *treemendous#root()*
+treemendous#root()      The root folder, '' before the first opening.
+
+                                                         *treemendous#path()*
+treemendous#path([{lnum}])
+                        The full path of a line of the explorer: of the
+                        cursor line when the explorer is the current window.
+                        '' for a line without a file or folder.
+
+                                                        *treemendous#shown()*
+treemendous#shown()     1 when the explorer shows in the current tab page.
+
+The buffer of the explorer is named "TreeMendous", its 'filetype' is
+"treemendous" and its 'buftype' is "nofile": a status line or a list of
+buffers can know it by that.
+
+==============================================================================
+6. COLORS                                                  *treemendous-colors*
+
+The explorer has no colors of its own: its groups are linked to the
+standard ones, so a color scheme decides. Change one with ":highlight": >
+
+    highlight link TreeMendousFolder Statement
+<
+    TreeMendousTitle      the first line                     Title
+    TreeMendousFolder     a folder, with its "+" or "-"      Directory
+    TreeMendousGuide      the guides                         NonText
+    TreeMendousHidden     "(2 hidden)" and "(empty)"         Comment
+    TreeMendousHelp       the list of keys                   Comment
+    TreeMendousCurrent    the file of the current window     Special
+    TreeMendousPart       the texts of other plugins         Comment
+
+The icons of vim-eye-con keep their own groups. The colors show with or
+without ":syntax on".
+
+==============================================================================
+7. LIMITS                                                  *treemendous-limits*
+
+- A folder with thousands of files is slow to open: Vim 8.0 has no fast way
+  to read a folder, and each name is looked at.
+- The explorer does not watch the disk: a file made by another program shows
+  when you go to the explorer, when Vim gets the focus, or with "R".
+- Links show as the file or folder they point to, without a mark.
+
+ vim:tw=78:ts=8:ft=help:norl:
