@@ -857,6 +857,17 @@ function! s:quit_alone(...) abort
   if winnr('$') != 1 || bufnr('%') != s:buf
     return
   endif
+  " With 'hidden', a window can close on a file that has changes: show it again.
+  let changed = filter(range(1, bufnr('$')), 'buflisted(v:val) && getbufvar(v:val, "&modified")')
+  if tabpagenr('$') == 1 && !empty(changed)
+    let last = index(changed, bufnr('#')) >= 0 ? bufnr('#') : changed[0]
+    execute (s:opt('side', 'left') ==# 'right' ? 'topleft' : 'botright') . ' vertical sbuffer ' . last
+    let here = win_getid()
+    noautocmd call win_gotoid(bufwinid(s:buf))
+    execute 'vertical resize ' . max([s:opt('width', 30), 10])
+    noautocmd call win_gotoid(here)
+    return s:error('this file has changes (:w to write them, :qa! to lose them)')
+  endif
   try
     if tabpagenr('$') > 1
       tabclose

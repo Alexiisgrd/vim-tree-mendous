@@ -371,6 +371,17 @@ function! Test_quit() abort
   " The tree is alone: its tab page closes, after a moment.
   sleep 50m
   call assert_equal(1, tabpagenr('$'))
+  " Alone too, but the file that closed has changes: it comes back.
+  only!
+  set hidden
+  execute 'TreeMendous ' . fnameescape(dir)
+  wincmd p
+  call setline(1, 'changed')
+  let changed = bufnr('%')
+  let messages = execute("close | sleep 50m")
+  call assert_equal([2, changed], [winnr('$'), bufnr('%')])
+  call assert_equal(30, winwidth(bufwinnr('TreeMendous')))
+  set nomodified
 endfunction
 
 function! Test_eyecon() abort
