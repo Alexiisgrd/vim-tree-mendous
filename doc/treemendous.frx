@@ -1,0 +1,258 @@
+*treemendous.txt*  Un explorateur de fichiers a gauche de l'ecran.
+
+Auteur :  Alexiisgrd
+Licence : MIT (voir le fichier LICENSE)
+Besoin :  Vim 8.0 ou plus recent
+
+==============================================================================
+SOMMAIRE                                                *treemendous-contents*
+
+  1. Introduction ............................ |treemendous-intro|
+  2. Commandes ............................... |treemendous-commands|
+  3. Touches dans l'explorateur .............. |treemendous-keys|
+  4. Options ................................. |treemendous-options|
+  5. Autres plugins .......................... |treemendous-parts|
+  6. Couleurs ................................ |treemendous-colors|
+  7. Limites ................................. |treemendous-limits|
+
+==============================================================================
+1. INTRODUCTION                                            *treemendous-intro*
+
+|:TreeMendous| ouvre l'explorateur a gauche de l'ecran : >
+
+     ~/projects/coffee/
+     + doc/
+     - src/
+     | - lib/
+     | |   grind.lua
+     | | (1 hidden)
+     |   brew.lua
+       README.md
+     (2 hidden)
+<
+    premiere ligne  le dossier du haut (la racine), coupe a gauche avec "<"
+                    quand il est trop long
+    + doc/          un dossier plie, "-" quand il est ouvert
+    | |             les guides : un pour chaque niveau de dossiers
+    (2 hidden)      les elements que ce dossier cache : les noms qui
+                    commencent par un point, voir |g:treemendous_hide|.
+                    Entree dessus les montre.
+    (empty)         un dossier ouvert ou il n'y a rien
+
+Le fichier de la fenetre courante est surligne, et ses dossiers s'ouvrent
+quand vous passez d'un fichier a l'autre (|g:treemendous_follow|).
+L'explorateur relit les dossiers quand vous y allez, quand Vim reprend le
+focus et quand un fichier est ecrit.
+
+Il y a un seul explorateur pour toutes les pages d'onglets : ouvrez-le dans
+une autre page et il montre les memes dossiers.
+
+"vim dossier" et ":edit dossier" montrent le dossier dans l'explorateur au
+lieu de netrw (|g:treemendous_directories|). Quand l'explorateur est la
+derniere fenetre, Vim se ferme, ou la page d'onglets (|g:treemendous_quit|).
+
+Avec vim-eye-con, les fichiers et les dossiers ont leur icone : "[lua]
+brew.lua". Avec vim-tuner, les options sont dans ":Tuner vim-tree-mendous".
+Aucun de ces plugins n'est necessaire.
+
+==============================================================================
+2. COMMANDES                                            *treemendous-commands*
+
+                                                                *:TreeMendous*
+:TreeMendous            Ouvrir l'explorateur, ou le fermer quand il est
+                        affiche. Il s'ouvre sur le dossier de la derniere
+                        fois, sinon sur le dossier courant.
+
+:TreeMendous {dossier}  Ouvrir l'explorateur sur {dossier}, ou y montrer
+                        {dossier} quand il est ouvert. "%:h" est le dossier du
+                        fichier courant.
+
+                                                            *:TreeMendousFind*
+:TreeMendousFind        Montrer le fichier courant dans l'explorateur,
+                        l'ouvrir au besoin, et y aller. Quand le fichier est
+                        en dehors de la racine, la racine devient le dossier
+                        courant, ou le dossier du fichier.
+
+Aucune touche n'est prise en dehors de l'explorateur. Celles-ci peuvent
+l'etre : >
+
+    nmap <Leader>e <Plug>(treemendous)
+    nmap <Leader>f <Plug>(treemendous-find)
+<
+    <Plug>(treemendous)          |:TreeMendous|
+    <Plug>(treemendous-find)     |:TreeMendousFind|
+
+==============================================================================
+3. TOUCHES DANS L'EXPLORATEUR                               *treemendous-keys*
+
+    <CR>  o       sur un fichier : l'ouvrir dans la fenetre d'ou vous venez
+                  sur un dossier : l'ouvrir ou le plier
+                  sur "(2 hidden)" : montrer les elements caches
+                  sur la premiere ligne : la racine remonte d'un dossier
+    double clic   comme <CR>, quand la souris est active
+    s  v          ouvrir le fichier dans une fenetre horizontale, verticale
+    t             ouvrir le fichier dans une nouvelle page d'onglets
+    p             ouvrir le fichier, et rester dans l'explorateur
+    x             plier le dossier ouvert du curseur, ou celui qui le contient
+    C             le dossier du curseur devient la racine
+    -  u          la racine remonte d'un dossier
+    .             montrer ou cacher les elements caches
+    a             ajouter un fichier dans le dossier du curseur ; un nom qui
+                  finit par "/" cree un dossier. "lib/new.lua" cree aussi
+                  lib/.
+    r             renommer ou deplacer le fichier ou le dossier du curseur
+    d             supprimer le fichier ou le dossier du curseur, apres une
+                  question. Un dossier part avec tout ce qu'il contient.
+    R             relire les dossiers
+    q             fermer l'explorateur
+    ?             montrer ou cacher la liste des touches
+
+Un fichier s'ouvre dans la fenetre d'ou vous venez. Quand cette fenetre a des
+changements non ecrits et que 'hidden' est coupe, le fichier s'ouvre dans une
+nouvelle fenetre a la place. Quand l'explorateur est la seule fenetre, une
+fenetre est creee pour le fichier.
+
+Renommer un fichier deplace ses tampons : les fenetres qui le montrent
+continuent avec le nouveau nom. Renommer ou supprimer est refuse tant qu'un de
+ses fichiers a des changements non ecrits. Les tampons d'un fichier supprime
+qu'aucune fenetre ne montre sont effaces.
+
+==============================================================================
+4. OPTIONS                                               *treemendous-options*
+
+Avec vim-tuner, ces options sont dans ":Tuner vim-tree-mendous" et un
+changement s'applique tout de suite. Apres un ":let" a la main, appelez
+|treemendous#refresh()|.
+
+                                                         *g:treemendous_width*
+g:treemendous_width     Largeur de l'explorateur, en colonnes. Defaut : 30
+
+                                                          *g:treemendous_side*
+g:treemendous_side      'left' (gauche) ou 'right' (droite), a la prochaine
+                        ouverture. Defaut : 'left'
+
+                                                        *g:treemendous_hidden*
+g:treemendous_hidden    1 : montrer les elements caches. La touche "." le
+                        change. Defaut : 0
+
+                                                          *g:treemendous_hide*
+g:treemendous_hide      Les noms a cacher : une liste de motifs, avec "*" et
+                        "?" comme dans |wildcards|. Defaut : ['.*'], les noms
+                        qui commencent par un point. >
+                            let g:treemendous_hide = ['.*', '*.pyc', 'build']
+<
+                                                         *g:treemendous_count*
+g:treemendous_count     1 : montrer combien d'elements chaque dossier cache,
+                        sur une ligne "(2 hidden)" a sa fin. Defaut : 1
+
+                                                         *g:treemendous_guide*
+g:treemendous_guide     Le guide d'un niveau de dossiers. '' : seulement des
+                        espaces. Defaut : '|'
+
+                                                        *g:treemendous_closed*
+g:treemendous_closed    Un dossier plie, sans vim-eye-con (avec lui, son
+                        |g:eyecon_closed|). Defaut : '+'
+
+                                                          *g:treemendous_open*
+g:treemendous_open      Un dossier ouvert, sans vim-eye-con (avec lui, son
+                        |g:eyecon_open|). Defaut : '-'
+
+                                                         *g:treemendous_icons*
+g:treemendous_icons     1 : les icones de vim-eye-con, quand il est la.
+                        Defaut : 1
+
+                                                        *g:treemendous_follow*
+g:treemendous_follow    1 : quand vous allez dans un fichier, l'explorateur
+                        ouvre ses dossiers et met son curseur dessus. Defaut :
+                        1
+
+                                                          *g:treemendous_quit*
+g:treemendous_quit      1 : quand l'explorateur est la derniere fenetre apres
+                        une fermeture, fermer la page d'onglets, ou Vim quand
+                        c'est la derniere. Rien n'est perdu : Vim refuse de
+                        quitter avec des changements non ecrits. Defaut : 1
+
+                                                   *g:treemendous_directories*
+g:treemendous_directories
+                        1 : un dossier ouvert avec "vim dossier" ou ":edit
+                        dossier" se montre dans l'explorateur, et netrw ne
+                        l'ouvre pas (":Explore" marche toujours). Defaut : 1
+
+==============================================================================
+5. AUTRES PLUGINS                    *treemendous-parts* *g:treemendous_parts*
+
+Un plugin peut montrer un court texte apres les noms, comme l'etat Git d'un
+fichier, en l'ajoutant a ce dictionnaire, meme avant le chargement de ce
+plugin : >
+
+    if !exists('g:treemendous_parts')
+      let g:treemendous_parts = {}
+    endif
+    let g:treemendous_parts['git'] = {'text': 'my#status', 'group': 'Special'}
+<
+    text        nom d'une fonction appelee avec le chemin complet d'un
+                element et 1 pour un dossier, 0 pour un fichier. Elle renvoie
+                le texte a montrer apres le nom, '' pour rien. Elle est
+                appelee pour chaque ligne a chaque affichage : elle doit etre
+                rapide, et ne lancer aucun programme.
+    group       groupe de coloration du texte, facultatif. Defaut :
+                TreeMendousPart.
+
+Les elements suivent le nom dans l'ordre de leurs cles.
+
+                                                        *treemendous#redraw()*
+treemendous#redraw()    Redessiner l'explorateur, quand un texte a change. Ne
+                        fait rien quand il n'est pas affiche.
+
+                                                       *treemendous#refresh()*
+treemendous#refresh()   Relire les options et les dossiers, et redessiner.
+
+                                                          *treemendous#root()*
+treemendous#root()      Le dossier racine, '' avant la premiere ouverture.
+
+                                                          *treemendous#path()*
+treemendous#path([{lnum}])
+                        Le chemin complet d'une ligne de l'explorateur : de la
+                        ligne du curseur quand l'explorateur est la fenetre
+                        courante. '' pour une ligne sans fichier ni dossier.
+
+                                                         *treemendous#shown()*
+treemendous#shown()     1 quand l'explorateur est affiche dans la page
+                        d'onglets courante.
+
+Le tampon de l'explorateur s'appelle "TreeMendous", son 'filetype' est
+"treemendous" et son 'buftype' est "nofile" : une barre d'etat ou une liste de
+tampons peut le reconnaitre ainsi.
+
+==============================================================================
+6. COULEURS                                               *treemendous-colors*
+
+L'explorateur n'a aucune couleur a lui : ses groupes sont lies aux groupes
+standard, c'est donc votre theme qui decide. Changez-en un avec ":highlight" :
+>
+
+    highlight link TreeMendousFolder Statement
+<
+    TreeMendousTitle      la premiere ligne                  Title
+    TreeMendousFolder     un dossier, avec son "+" ou "-"    Directory
+    TreeMendousGuide      les guides                         NonText
+    TreeMendousHidden     "(2 hidden)" et "(empty)"          Comment
+    TreeMendousHelp       la liste des touches               Comment
+    TreeMendousCurrent    le fichier de la fenetre courante  Special
+    TreeMendousPart       les textes des autres plugins      Comment
+
+Les icones de vim-eye-con gardent leurs propres groupes. Les couleurs
+s'affichent avec ou sans ":syntax on".
+
+==============================================================================
+7. LIMITES                                                *treemendous-limits*
+
+- Un dossier de milliers de fichiers est lent a ouvrir : Vim 8.0 n'a pas de
+  moyen rapide de lire un dossier, et chaque nom est examine.
+- L'explorateur ne surveille pas le disque : un fichier cree par un autre
+  programme s'affiche quand vous allez dans l'explorateur, quand Vim reprend
+  le focus, ou avec "R".
+- Les liens s'affichent comme le fichier ou le dossier qu'ils designent, sans
+  marque.
+
+ vim:tw=78:ts=8:ft=help:norl:

@@ -1,5 +1,7 @@
 # vim-tree-mendous
 
+English | [French](README.fr.md)
+
 **A file explorer on the left of the screen**, with a title, folders that
 fold, `|` guides and the number of hidden items. For every Vim from 8.0 on.
 
